@@ -88,14 +88,19 @@ export class Image implements Component {
 				}
 
 				if (caps.images === "kitty") {
-					// For Kitty: C=1 prevents cursor movement.
-					// Don't need the cursor movement.
-					lines = [result.sequence];
-
 					// Return `rows` lines so TUI accounts for image height.
+					// The TUI diff renderer clears each rendered row before writing it.
+					// If the Kitty sequence is emitted first, later clears for spacer rows
+					// can erase lower image rows in WezTerm. Reserve the rows first, then
+					// draw from the final row so no subsequent clears cross the placement.
+					lines = [];
 					for (let i = 0; i < result.rows - 1; i++) {
 						lines.push("");
 					}
+					const rowOffset = result.rows - 1;
+					const moveUp = rowOffset > 0 ? `\x1b[${rowOffset}A` : "";
+					const moveDown = rowOffset > 0 ? `\x1b[${rowOffset}B` : "";
+					lines.push(moveUp + result.sequence + moveDown);
 				} else {
 					// Return `rows` lines so TUI accounts for image height.
 					// First (rows-1) lines are empty and cleared before the image is drawn.

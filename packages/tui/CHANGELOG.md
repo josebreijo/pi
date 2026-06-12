@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed Kitty inline image row placement so WezTerm redraws no longer crop images.
+
 ## [0.79.1] - 2026-06-09
 
 ### Added
